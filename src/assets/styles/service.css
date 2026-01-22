@@ -1,0 +1,646 @@
+/* service.css — matches the UPDATED Services.jsx (includes svc-panelStats + svc-stat*)
+   Uses your #root color tokens exactly.
+*/
+
+/* --------------------------
+   LOAD + REVEAL ANIMATION
+   -------------------------- */
+
+/* Whole-section reveal (as it enters viewport) */
+.svc-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  filter: blur(2px);
+  transition:
+    opacity 520ms ease,
+    transform 520ms ease,
+    filter 520ms ease;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.svc-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+/* Micro-stagger items inside sections */
+.svc-revealItem {
+  opacity: 0;
+  transform: translateY(10px);
+  filter: blur(2px);
+  transition:
+    opacity 520ms ease,
+    transform 520ms ease,
+    filter 520ms ease;
+  transition-delay: var(--item-delay, 0ms);
+}
+
+/* When parent section becomes visible, show all its items */
+.svc-reveal.is-visible .svc-revealItem {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+/* Hero-only "reload" feel */
+.apex-services .svc-heroAnimate {
+  opacity: 0;
+  transform: translateY(12px);
+  filter: blur(2px);
+}
+
+.apex-services.is-ready .svc-heroAnimate {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+  transition:
+    opacity 520ms ease,
+    transform 520ms ease,
+    filter 520ms ease;
+}
+
+/* --------------------------
+   YOUR EXISTING CSS
+   -------------------------- */
+
+.apex-services {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ---------- layout ---------- */
+.svc-shell {
+  width: min(var(--container), calc(100% - 48px));
+  margin: 0 auto;
+}
+@media (max-width: 640px) {
+  .svc-shell {
+    width: calc(100% - 28px);
+  }
+}
+
+/* ---------- type ---------- */
+
+.svc-eyebrow{
+  margin: 0 0 12px;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(30, 64, 175, 0.85);
+  font-weight: 800;
+}
+
+.svc-kicker,
+.svc-panelKicker {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.svc-h1 {
+  font-size: clamp(30px, 3.2vw, 48px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin: 10px 0 14px;
+}
+.svc-h2 {
+  font-size: clamp(22px, 2.2vw, 32px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.svc-lead {
+  max-width: 60ch;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--muted);
+  margin: 0;
+}
+.svc-p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 0;
+}
+.svc-pMax {
+  max-width: 68ch;
+}
+
+/* ---------- hero ---------- */
+.svc-hero {
+  padding: 88px 0 64px;
+  border-bottom: 1px solid var(--border);
+}
+
+.svc-heroInner {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 40px;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .svc-heroInner {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
+.svc-heroCopy {
+  padding-right: 20px;
+}
+@media (max-width: 960px) {
+  .svc-heroCopy {
+    padding-right: 0;
+  }
+}
+
+/* feature row */
+.svc-featureRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 28px 0 24px;
+}
+@media (max-width: 760px) {
+  .svc-featureRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.svc-feature {
+  display: flex;
+  gap: 14px;
+  padding: 18px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.svc-featureNum {
+  font-weight: 700;
+  color: var(--accent);
+  min-width: 28px;
+}
+
+.svc-featureTitle {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.svc-featureSub {
+  font-size: 13px;
+  color: var(--faint);
+  margin-top: 2px;
+}
+
+/* badge bar (minimal “pills”) */
+.svc-badgeBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.svc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+}
+.svc-miniIco {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+  display: inline-block;
+}
+
+/* ---------- hero panel (UPDATED) ---------- */
+.svc-heroPanel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.svc-panelTop {
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.svc-panelTitle {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  margin-top: 6px;
+}
+
+/* Stats block */
+.svc-panelStats {
+  padding: 16px 20px 10px;
+  display: grid;
+  gap: 12px;
+}
+
+.svc-stat {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 12px;
+}
+
+.svc-statTop {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.svc-statLabel {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.svc-statValue {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.svc-statHelper {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Included lines */
+.svc-panelLines {
+  padding: 10px 20px 18px;
+  display: grid;
+  gap: 12px;
+}
+
+.svc-panelLine {
+  display: flex;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.svc-panelTick {
+  width: 6px;
+  height: 6px;
+  margin-top: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.svc-panelFooter {
+  border-top: 1px solid var(--border);
+  height: 18px;
+  background: var(--surface2);
+}
+.svc-panelWave {
+  display: none;
+}
+
+/* ---------- sections ---------- */
+.svc-section {
+  padding: 72px 0;
+}
+
+.svc-sectionTint {
+  background: var(--surface);
+}
+
+.svc-sectionBottom {
+  padding-bottom: 96px;
+}
+
+/* ---------- blocks ---------- */
+.svc-block {
+  padding: 32px;
+  border-radius: var(--radius);
+  background: transparent;
+}
+@media (max-width: 640px) {
+  .svc-block {
+    padding: 0;
+  }
+}
+
+.svc-blockHead {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 28px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .svc-blockHead {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- speaking formats ---------- */
+.svc-formatGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+@media (max-width: 980px) {
+  .svc-formatGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .svc-formatGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.svc-format {
+  padding: 18px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  gap: 14px;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.svc-format:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.10);
+  border-color: rgba(30, 64, 175, 0.20);
+}
+
+.svc-formatIco {
+  width: 22px;
+  height: 22px;
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+
+.svc-formatTitle {
+  font-weight: 650;
+  color: var(--text);
+}
+
+.svc-formatSub {
+  font-size: 13px;
+  color: var(--faint);
+  margin-top: 2px;
+}
+
+/* ---------- course tracks ---------- */
+.svc-trackGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+@media (max-width: 980px) {
+  .svc-trackGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.svc-trackCard {
+  padding: 22px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.svc-trackCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.10);
+  border-color: rgba(30, 64, 175, 0.20);
+}
+
+.svc-trackTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.svc-trackTitle {
+  font-weight: 650;
+  color: var(--text);
+}
+
+.svc-trackRule {
+  height: 1px;
+  background: var(--border);
+  flex: 1;
+  opacity: 0.9;
+}
+
+.svc-trackTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.svc-tag {
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+/* ---------- center head ---------- */
+.svc-centerHead {
+  text-align: center;
+}
+
+.svc-h2Center {
+  margin-bottom: 10px;
+}
+
+.svc-pCenter {
+  margin: 0 auto;
+  max-width: 72ch;
+}
+
+/* ---------- lanes ---------- */
+.svc-lanes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 32px;
+}
+@media (max-width: 1040px) {
+  .svc-lanes {
+    grid-template-columns: 1fr;
+  }
+}
+
+.svc-laneCard {
+  border-radius: var(--radius);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.svc-laneCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.10);
+  border-color: rgba(30, 64, 175, 0.20);
+}
+
+.svc-laneHead {
+  padding: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.svc-laneHeadLeft {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.svc-laneIcon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+
+.svc-laneText {
+  min-width: 0;
+}
+
+.svc-laneH3 {
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--text);
+  margin: 0;
+}
+
+.svc-laneDesc {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 6px 0 0;
+  line-height: 1.55;
+}
+
+/* right badge */
+.svc-laneBadge {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  padding-top: 6px;
+  opacity: 0.9;
+}
+
+.svc-laneBadgeDot {
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.svc-laneBadgeLine {
+  width: 2px;
+  height: 26px;
+  background: var(--border);
+  border-radius: 999px;
+}
+
+/* items */
+.svc-itemGrid {
+  padding: 20px 22px;
+  display: grid;
+  gap: 12px;
+}
+
+.svc-itemGrid.is-2col {
+  grid-template-columns: 1fr 1fr;
+}
+@media (max-width: 520px) {
+  .svc-itemGrid.is-2col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.svc-item {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.svc-item:hover {
+  border-color: rgba(30, 64, 175, 0.20);
+  background: var(--surface2);
+}
+
+.svc-itemMark {
+  width: 6px;
+  height: 6px;
+  margin-top: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.svc-itemText {
+  font-size: 14px;
+  color: var(--text);
+}
+
+/* ---------- tone accents (subtle) ---------- */
+.tone-blue .svc-laneIcon,
+.tone-blue .svc-panelTick,
+.tone-blue .svc-itemMark {
+  color: var(--accent);
+  background: var(--surface2);
+}
+
+.tone-sky .svc-laneIcon,
+.tone-teal .svc-laneIcon {
+  color: var(--accent);
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .svc-reveal,
+  .svc-revealItem,
+  .svc-heroAnimate {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+}
