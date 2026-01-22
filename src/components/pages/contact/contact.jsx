@@ -100,7 +100,7 @@ export default function Contact() {
 
   return (
     <main id="contact" className={`apex-contact ${pageReady ? "is-ready" : ""}`}>
-      {/* HEADER */}
+
       <section
         className="ct-hero ct-reveal"
         aria-label="Contact header"

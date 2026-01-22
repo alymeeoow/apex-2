@@ -28,10 +28,7 @@ export default function Header() {
     document.documentElement.style.setProperty("--header-h", `${h}px`);
   };
 
-  const getOffset = () => {
-    // one consistent offset for both scroll + observer math
-    return measureHeaderHeight() + 12;
-  };
+  const getOffset = () => measureHeaderHeight() + 12;
 
   const scrollToId = (id) => {
     const el = document.getElementById(id);
@@ -57,132 +54,82 @@ export default function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // ✅ FIX: Active underline using IntersectionObserver with header-aware rootMargin
+  // ✅ FIX: active underline based on "most visible section under the header"
   useEffect(() => {
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    // fallback (old logic) if IO unsupported (rare)
-    if (!("IntersectionObserver" in window)) {
-      const onScroll = () => {
-        const offset = getOffset();
-        if (window.scrollY < 10) {
-          setActiveId("home");
-          return;
-        }
-
-        let current = "home";
-        let best = -Infinity;
-
-        for (const item of NAV) {
-          const el = document.getElementById(item.id);
-          if (!el) continue;
-          const top = el.getBoundingClientRect().top - offset;
-          if (top <= 0 && top > best) {
-            best = top;
-            current = item.id;
-          }
-        }
-        setActiveId(current);
-      };
-
-      onScroll();
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll);
-      return () => {
-        window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("resize", onScroll);
-      };
-    }
+    let ticking = false;
 
     const ids = NAV.map((n) => n.id);
-    const els = ids
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
 
-    if (els.length === 0) return;
-
-    let lastActive = "home";
-
-    const activate = (id) => {
-      if (id === lastActive) return;
-      lastActive = id;
-      setActiveId(id);
-    };
-
-    const buildObserver = () => {
+    const computeActiveByVisibility = () => {
       const offset = getOffset();
+      const vh = window.innerHeight;
 
-      // We want the section to become "active" as soon as it enters
-      // the viewport area just under the header line.
-      // rootMargin top is negative header height so "intersection"
-      // starts right under the sticky header.
-      const rootMargin = `-${offset}px 0px -70% 0px`;
+      // If near top, always Home
+      if (window.scrollY < 10) {
+        setActiveId("home");
+        return;
+      }
 
-      const observer = new IntersectionObserver(
-        (entries) => {
-          // Pick the most relevant visible section (highest intersectionRatio)
-          const visible = entries
-            .filter((e) => e.isIntersecting)
-            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+      let bestId = "home";
+      let bestVisible = 0;
 
-          if (window.scrollY < 10) {
-            activate("home");
-            return;
-          }
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (!el) continue;
 
-          if (visible.length > 0) {
-            const id = visible[0].target.getAttribute("id") || "home";
-            activate(id);
-          } else {
-            // If none intersect (rare), keep current.
-            // But if we’re at bottom, set to last section.
-            const nearBottom =
-              window.innerHeight + window.scrollY >= document.body.offsetHeight - 4;
-            if (nearBottom) activate(ids[ids.length - 1]);
-          }
-        },
-        {
-          root: null,
-          rootMargin,
-          threshold: prefersReduced ? [0, 0.01] : [0, 0.12, 0.25, 0.45],
+        const rect = el.getBoundingClientRect();
+
+        // Visible area in the viewport BELOW the sticky header
+        const top = Math.max(rect.top, offset);
+        const bottom = Math.min(rect.bottom, vh);
+        const visible = Math.max(0, bottom - top);
+
+        if (visible > bestVisible) {
+          bestVisible = visible;
+          bestId = id;
         }
-      );
+      }
 
-      els.forEach((el) => observer.observe(el));
-      return observer;
+      // If at very bottom, force last section
+      const nearBottom =
+        window.innerHeight + window.scrollY >= document.body.offsetHeight - 2;
+      if (nearBottom) bestId = ids[ids.length - 1];
+
+      setActiveId(bestId);
     };
 
-    let observer = buildObserver();
-
-    // rebuild observer when header height changes (mobile menu open/close or resize)
-    const onResize = () => {
-      observer?.disconnect();
-      setHeaderCssVar();
-      observer = buildObserver();
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        computeActiveByVisibility();
+        ticking = false;
+      });
     };
 
-    window.addEventListener("resize", onResize);
+    // initial
+    computeActiveByVisibility();
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
 
     return () => {
-      observer?.disconnect();
-      window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ✅ Accurate nav click (mobile + desktop)
+  // nav click
   const goTo = (id) => (e) => {
     e.preventDefault();
 
     const wasOpen = mobileOpen;
     if (wasOpen) setMobileOpen(false);
 
-    // wait for menu collapse + header to re-measure
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         setHeaderCssVar();
-        // set active immediately for UI feedback
-        setActiveId(id);
+        setActiveId(id); // immediate UI feedback
         scrollToId(id);
       });
     });
@@ -191,10 +138,7 @@ export default function Header() {
   const isActive = useMemo(() => (id) => id === activeId, [activeId]);
 
   return (
-    <header
-      ref={headerRef}
-      className={`site-header ${scrolled ? "is-scrolled" : ""}`}
-    >
+    <header ref={headerRef} className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
       <div className="container header-inner">
         <a href="#home" className="brand" onClick={goTo("home")}>
           <img className="brand-icon" src={LogoIcon} alt="Apex Tide logo icon" />
@@ -249,11 +193,7 @@ export default function Header() {
             </a>
           ))}
 
-          <a
-            href="#contact"
-            className="btn btn-primary nav-mobile-cta"
-            onClick={goTo("contact")}
-          >
+          <a href="#contact" className="btn btn-primary nav-mobile-cta" onClick={goTo("contact")}>
             Contact
           </a>
         </div>

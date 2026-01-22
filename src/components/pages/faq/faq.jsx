@@ -1,4 +1,3 @@
-
 import React, { useMemo, useState, useEffect, useRef } from "react";
 import "../../../assets/styles/faq.css";
 import { MdArrowOutward } from "react-icons/md";
@@ -8,13 +7,11 @@ export default function FAQ() {
   const heroRef = useRef(null);
   const panelRef = useRef(null);
 
-
   useEffect(() => {
     setPageReady(false);
     const raf = requestAnimationFrame(() => setPageReady(true));
     return () => cancelAnimationFrame(raf);
   }, []);
-
 
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -285,7 +282,6 @@ export default function FAQ() {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
 
-
   const [answerKey, setAnswerKey] = useState(0);
 
   const filteredFaqs = useMemo(() => {
@@ -300,16 +296,16 @@ export default function FAQ() {
   }, [activeCategory, query]);
 
   useEffect(() => {
-   
     setAnswerKey((k) => k + 1);
   }, [activeIndex, filteredFaqs]);
 
   const activeItem = filteredFaqs[activeIndex];
 
   return (
-    <main id="faq" className={`apex-faq ${pageReady ? "is-ready" : ""}`}>
-
-      <section
+    <main    id="faq"    className={`apex-faq ${pageReady ? "is-ready" : ""}`}>
+  
+      <section 
+  
         className="fq-hero fq-reveal"
         aria-label="FAQ header"
         ref={heroRef}
@@ -326,11 +322,9 @@ export default function FAQ() {
         </div>
       </section>
 
-
       <section className="fq-section" aria-label="FAQ content">
         <div className="fq-shell">
           <div className="fq-panel fq-reveal" ref={panelRef} style={{ ["--reveal-delay"]: "90ms" }}>
-     
             <aside className="fq-left" aria-label="FAQ list">
               <div className="fq-leftTop">
                 <div className="fq-filters">
@@ -390,7 +384,6 @@ export default function FAQ() {
               </div>
             </aside>
 
-   
             <div className="fq-right" aria-label="Answer panel">
               {activeItem ? (
                 <>
@@ -402,7 +395,6 @@ export default function FAQ() {
                     </div>
                   </header>
 
-                 
                   <div className="fq-answerBody fq-answerSwap" key={answerKey}>
                     <div className="fq-answerInner">{activeItem.a}</div>
                   </div>
@@ -411,7 +403,9 @@ export default function FAQ() {
                     <div className="fq-ctaText">
                       Still have a question? Reach out and we’ll point you in the right direction.
                     </div>
-                    <a className="fq-ctaLink" href="/contact">
+
+                    {/* ✅ One-page anchor scroll */}
+                    <a className="fq-ctaLink" href="#contact">
                       Contact <MdArrowOutward aria-hidden="true" />
                     </a>
                   </div>
