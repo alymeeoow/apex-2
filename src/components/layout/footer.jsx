@@ -1,6 +1,6 @@
-// Footer.jsx (NO react-router-dom) — scrolls like your Header (smooth + accurate offset)
-// Design/classes unchanged.
+// Footer.jsx (NO react-router-dom) — smooth scroll + active sync
 import React, { useEffect, useRef } from "react";
+import { FaLinkedin, FaEnvelope } from "react-icons/fa";
 import "../../assets/styles/footer.css";
 
 import logo from "../../assets/images/logo/apex-transparent.png";
@@ -14,15 +14,22 @@ const NAV_GROUPS = {
     { id: "contact", label: "Contact" },
     { id: "faq", label: "FAQ" },
   ],
-  empowerment: [
-    { id: "empowerment", label: "Empowerment" },
-   
-  ],
-  support: [
-   
 
-    { id: "faq", label: "Common Questions" },
+  // CONTACTS column (external links)
+  contacts: [
+    {
+      href: "https://www.linkedin.com/in/eileen-dabrowski-a090a7141",
+      label: "LinkedIn",
+      icon: <FaLinkedin />,
+    },
+    {
+      href: "https://mail.google.com/mail/?view=cm&fs=1&to=eileendabrowski@gmail.com",
+      label: "eileendabrowski@gmail.com",
+      icon: <FaEnvelope />,
+    },
   ],
+
+  support: [{ id: "faq", label: "Common Questions" }],
 };
 
 export default function Footer() {
@@ -33,7 +40,9 @@ export default function Footer() {
 
   // match Header math: header height + breathing room
   const measureHeaderHeight = () => {
-    const header = document.querySelector(".site-header");
+    // if your header uses .apex-header instead, change selector:
+    const header =
+      document.querySelector(".site-header") || document.querySelector(".apex-header");
     return header?.offsetHeight || 88;
   };
 
@@ -49,14 +58,13 @@ export default function Footer() {
     window.scrollTo({ top: y, behavior: "smooth" });
   };
 
-  const isExternal = (href) => typeof href === "string" && href.startsWith("http");
+  const isExternal = (href) =>
+    typeof href === "string" && (href.startsWith("http") || href.startsWith("mailto:"));
 
   const goTo = (id) => (e) => {
     e.preventDefault();
-    // immediate visual feedback
     setActiveId(id);
 
-    // allow any layout changes settle (same trick as Header)
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         scrollToId(id);
@@ -64,7 +72,7 @@ export default function Footer() {
     });
   };
 
-  // Active link sync while scrolling (same IntersectionObserver approach as Header)
+  // Active link sync while scrolling
   useEffect(() => {
     if (!("IntersectionObserver" in window)) {
       const onScroll = () => {
@@ -77,14 +85,7 @@ export default function Footer() {
         let current = "home";
         let best = -Infinity;
 
-        const ids = [
-          "home",
-          "about",
-          "services",
-          "empowerment",
-          "contact",
-          "faq",
-        ];
+        const ids = ["home", "about", "services", "empowerment", "contact", "faq"];
 
         for (const id of ids) {
           const el = document.getElementById(id);
@@ -168,9 +169,13 @@ export default function Footer() {
     };
   }, []);
 
-  // helper classes (keeps your existing "is-active" styling)
   const footerLinkClass = (id) =>
     `apex-footer-link ${activeId === id ? "is-active" : ""}`;
+
+  const iconStyle = {
+    marginRight: "8px",
+    transform: "translateY(1px)",
+  };
 
   return (
     <footer ref={footerRef} className="apex-footer" aria-label="Site footer">
@@ -199,11 +204,12 @@ export default function Footer() {
             </a>
 
             <p className="apex-footer-tagline">
-              Strategic consulting for leaders and organizations navigating
-              growth, change, and performance improvement.
+              Strategic consulting for leaders and organizations navigating growth,
+              change, and performance improvement.
             </p>
           </div>
 
+          {/* NAVIGATION */}
           <div>
             <div className="apex-footer-colTitle">NAVIGATION</div>
             <div className="apex-footer-links">
@@ -221,60 +227,42 @@ export default function Footer() {
             </div>
           </div>
 
+          {/* CONTACTS */}
           <div>
-            <div className="apex-footer-colTitle">EMPOWERMENT</div>
+            <div className="apex-footer-colTitle">CONTACTS</div>
             <div className="apex-footer-links">
-              {/* section link */}
-              <a
-                href="#empowerment"
-                className={footerLinkClass("empowerment")}
-                onClick={goTo("empowerment")}
-                aria-current={activeId === "empowerment" ? "page" : undefined}
-              >
-                Empowerment
-              </a>
-
-              {/* keep these as normal links if they are real pages */}
-              {NAV_GROUPS.empowerment
-                .filter((x) => x.href)
-                .map((l) => (
-                  <a
-                    key={l.href}
-                    href={l.href}
-                    className="apex-footer-link"
-                    target={isExternal(l.href) ? "_blank" : undefined}
-                    rel={isExternal(l.href) ? "noreferrer" : undefined}
-                  >
-                    {l.label}
-                  </a>
-                ))}
+              {NAV_GROUPS.contacts.map((l) => (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  className="apex-footer-link"
+                  target={isExternal(l.href) ? "_blank" : undefined}
+                  rel={isExternal(l.href) ? "noopener noreferrer" : undefined}
+                >
+                  <span aria-hidden="true" style={iconStyle}>
+                    {l.icon}
+                  </span>
+                  {l.label}
+                </a>
+              ))}
             </div>
           </div>
 
+          {/* SUPPORT */}
           <div>
             <div className="apex-footer-colTitle">SUPPORT</div>
             <div className="apex-footer-links">
-              {NAV_GROUPS.support.map((l) => {
-                if (l.id) {
-                  return (
-                    <a
-                      key={l.id}
-                      href={`#${l.id}`}
-                      className={footerLinkClass(l.id)}
-                      onClick={goTo(l.id)}
-                      aria-current={activeId === l.id ? "page" : undefined}
-                    >
-                      {l.label}
-                    </a>
-                  );
-                }
-
-                return (
-                  <a key={l.href} href={l.href} className="apex-footer-link">
-                    {l.label}
-                  </a>
-                );
-              })}
+              {NAV_GROUPS.support.map((l) => (
+                <a
+                  key={l.id}
+                  href={`#${l.id}`}
+                  className={footerLinkClass(l.id)}
+                  onClick={goTo(l.id)}
+                  aria-current={activeId === l.id ? "page" : undefined}
+                >
+                  {l.label}
+                </a>
+              ))}
             </div>
           </div>
         </div>
